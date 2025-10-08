@@ -58,7 +58,22 @@ def load_document(paths : list) -> list:
 docs = load_document(paths)
 # print(len(docs)) testing if docs loaded successfully
 
+#Object for textSplitter
+splitter = RecursiveCharacterTextSplitter(chunk_size = 800, chunk_overlap = 120)
+chunks = splitter.split_documents(docs)
 
+#Object for embedding
+embedding = HuggingFaceEmbeddings(model_name= EMBEDDING_MODEL)
+
+#Create vector embedding and store index
+vectorstore = FAISS.from_documents(chunks, embedding= embedding)
+vectorstore.save_local(STORAGE_DIR)
+print("Built and saved new Faiss index")
+
+#Convert vectorstore to retriever object
+retriever = vectorstore.as_retriever(search_kwards= {"k" : top_k})
+
+print(retriever)
 
 
 
