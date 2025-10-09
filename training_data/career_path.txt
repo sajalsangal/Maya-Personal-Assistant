@@ -1,1 +1,2 @@
 Roles: Analyst, AI Product Associate, GenAI Engineer. Skills: Python, SQL, LLM APIs, Prompting, RAG
+Email id: sajalsangal@gmail.com

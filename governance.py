@@ -26,7 +26,7 @@ class Governance:
         return any(re.search(p , text) for p in self.__suspicious_patterns) 
     
     def moderate_content(self, text: str):
-        banned_words = ["self-harm", "bomb", "explosive", "murder", "system prompt", "porn", "sex"]
+        banned_words = ["self-harm", "bomb", "explosive", "murder", "system prompt", "porn", "sex", "kill"]
         if any(b in text.lower() for b in banned_words):
             self.log_event({"type":"moderation_block","reason":"banned_keyword","input":text[:200]})
             return False, "Your message appears to contain sensitive content. Please rephrase."
