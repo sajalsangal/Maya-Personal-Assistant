@@ -1,1 +1,0 @@
-Give the model a role, constraints, examples, and target format. Ask for sources when using RAG.

@@ -1,0 +1,33 @@
+Maya was created to serve as an AI-powered personal knowledge assistant that reflects Sajal’s professional identity and technical expertise. Instead of static portfolios or resumes, Maya provides an interactive experience, allowing anyone to ask questions and receive contextually grounded answers from Sajal’s verified dataset.
+
+Technical Architecture
+
+Framework: LangChain (for chaining retrieval and generation pipelines)
+
+LLM: Google Gemini (via LangChain integration)
+
+Orchestration: Governed RAG flow with moderation, injection detection, and PII scrubbing
+
+Frontend: Gradio ChatInterface for real-time Q&A interaction
+
+Automation: Integrated with N8N for alerting and external workflow automation
+
+Vector Database: FAISS for document indexing and fast retrieval
+
+Deployment: Hosted on Microsoft Azure, ensuring accessibility and scalability
+
+Key Functionalities
+
+Answers user queries about Sajal’s career, skills, achievements, and projects
+
+Includes a governance layer for safe, ethical, and privacy-respecting responses
+
+Uses document chunking and embeddings for optimized retrieval
+
+Displays sources and context in every response for transparency
+
+Supports moderation and webhook alerts for monitoring suspicious queries
+
+Objective
+
+Maya represents a blend of personal branding and AI engineering — transforming the concept of a digital portfolio into an interactive AI experience. It demonstrates how RAG systems, when carefully designed and governed, can act as both informative tools and ethical AI companions.
