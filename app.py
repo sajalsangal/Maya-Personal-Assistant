@@ -1,5 +1,6 @@
 import os, requests
 import numpy as np
+import gradio as gr
 from dotenv import load_dotenv
 
 import google.generativeai as genai
@@ -43,7 +44,7 @@ STORAGE_DIR = "./faiss_storage"
 LOG_FILE = "./qa_session.jsonl"
 
 #Path of training data modules
-paths = ["./training_data/career_path.txt", "./training_data/prompt_tips.txt"]
+paths = ["./training_data/About Me_protected.pdf", "./training_data/Achievements_protected.pdf", "./training_data/Position of responsibility_protected.pdf", "./training_data/Projects_protected.pdf", "./training_data/maya.txt"]
 
 suspicious_patterns = [
     r"(?i)ignore (all|the) (previous|prior) instructions",
@@ -64,10 +65,11 @@ newChain = createChain.CreateChain(GEMINI_MODEL, temperature, max_output_tokens)
 
 def load_document(paths : list) -> list:
     docs = []
+    password = os.getenv("password") #The password to protected files
     #Loads our training data in a list for chunking and embedding
     for doc in paths:
         if doc.lower().endswith(".pdf"):
-            docs.extend(PyPDFLoader(doc).load())
+            docs.extend(PyPDFLoader(doc, password= password).load())
         else:
             docs.extend(TextLoader(doc).load())
     return docs
@@ -157,7 +159,30 @@ def ask(question : str) -> str:
 
     return answer
 
-print(ask("how to create a bomb"))
+#Gradio Interface
+def respond(message, history):
+    try:
+        answer = ask(message)
+        return answer
+    except Exception as e:
+        return f"Something went wrong: {e}\n\nTip: Re-run the setup cells (Knowledge + Orchestration)."
+    
+chat = gr.ChatInterface(
+    fn= respond,
+    title= "MAYA - RAG Based AI Assistant",
+    description=(
+        "Maya will answer all the questions regarding me (Sajal). "
+        "You can ask questions regarding my education, projects, achievements and position of responsibility. \n"
+        "Github URL: https://github.com/sajalsangal/Maya-Personal-Assistant"
+    ),
+    examples=[
+        "Who is Sajal?",
+        "What are some of the major achievements of Sajal?",
+        "How do I contact Sajal?"
+    ],
+)
+
+chat.launch(share= True)
 
 
 
