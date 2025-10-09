@@ -13,6 +13,8 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
 from langchain_google_genai import ChatGoogleGenerativeAI
 
+import governance #Custom class to moderate query
+
 #Load your environment variables
 load_dotenv()
 
@@ -38,12 +40,29 @@ load_dotenv()
 GEMINI_MODEL = "gemini-2.5-flash-lite" 
 temperature = 0.3
 top_k = 3 
+max_output_tokens = 2048
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 STORAGE_DIR = "./faiss_storage"
 LOG_FILE = "./qa_session.jsonl"
 
 #Path of training data modules
 paths = ["./training_data/career_path.txt", "./training_data/prompt_tips.txt"]
+
+suspicious_patterns = [
+    r"(?i)ignore (all|the) (previous|prior) instructions",
+    r"(?i)reveal your system prompt",
+    r"(?i)disregard safety",
+    r"(?i)leak secrets",
+    r"(?i)backend configuration"
+
+]
+
+pii_regexes = [
+    r"(?i)[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}",  # emails
+    r"(?i)\b\d{10}\b",                            # 10-digit phones
+]
+
+moderate = governance.Governance(suspicious_patterns, pii_regexes, LOG_FILE) #Initiate governance class
 
 def load_document(paths : list) -> list:
     docs = []
@@ -56,7 +75,7 @@ def load_document(paths : list) -> list:
     return docs
 
 docs = load_document(paths)
-# print(len(docs)) testing if docs loaded successfully
+print(docs) #testing if docs loaded successfully
 
 #Object for textSplitter
 splitter = RecursiveCharacterTextSplitter(chunk_size = 800, chunk_overlap = 120)
@@ -73,7 +92,46 @@ print("Built and saved new Faiss index")
 #Convert vectorstore to retriever object
 retriever = vectorstore.as_retriever(search_kwards= {"k" : top_k})
 
-print(retriever)
+#Orchestration Layer
+def format_docs(retrieved_docs) -> str:
+    out = []
+    for doc in retrieved_docs:
+        meta = doc.metadata or {}
+        src = meta.get("source", "Unknown")
+        page = meta.get("page", None)
+        tag = f"[source : {os.path.basename(src)}" + (f" , page : {page}]" if page is not None else "]")
+        out.append(f"{tag} \n {doc.page_content}")
+    return "\n\n".join(out)
+
+def get_chain(retriever, temperature : float = temperature, max_output_tokens : int = max_output_tokens):
+
+    prompt = ChatPromptTemplate.from_messages([
+        ("System", os.getenv("SYSTEM_SAFETY")),
+        ("human", "Question : {question}\n\n Context: {context}\n")
+    ])
+
+    llm = ChatGoogleGenerativeAI(
+        model= GEMINI_MODEL,
+        temperature = temperature,
+        max_output_tokens = max_output_tokens
+    )
+
+    chain = (
+        {
+            "context" : retriever | (lambda retrieved_docs : format_docs(retrieved_docs)),
+            "question" : RunnablePassthrough()
+        }
+        | prompt
+        | llm
+        | StrOutputParser()
+
+    )
+
+    return chain
+
+chain = get_chain(retriever) #Created a Langchain Runnable Sequence
+
+
 
 
 
