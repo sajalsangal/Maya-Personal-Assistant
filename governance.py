@@ -4,26 +4,26 @@ import re
 
 class Governance:
     def __init__(self, suspicious_patterns : list, pii_regexes : list, LOG_FILE : str):
-        self.suspicious_patterns = suspicious_patterns
-        self.pii_regex = pii_regexes
-        self.log_file = LOG_FILE
+        self.__suspicious_patterns = suspicious_patterns
+        self.__pii_regex = pii_regexes
+        self.__log_file = LOG_FILE
 
 
     def log_event(self, event : dict):
         event = dict(event)
         event["time"] = time.time()
-        with open(self.log_file, "a", encoding= "utf-8") as f:
+        with open(self.__log_file, "a", encoding= "utf-8") as f:
             f.write(json.dumps(event, ensure_ascii=False) + "\n")
 
     def pii_scrub(self, text : str) -> str:
         redacted = text
-        for pattern in self.pii_regex:
+        for pattern in self.__pii_regex:
             redacted = re.sub(pattern, "[REDACTED]", redacted, flags=re.I)
 
         return redacted
     
     def injection_detected(self, text : str) -> bool:
-        return any(re.search(p , text) for p in self.suspicious_patterns) 
+        return any(re.search(p , text) for p in self.__suspicious_patterns) 
     
     def moderate_content(self, text: str):
         banned_words = ["self-harm", "bomb", "explosive", "murder", "system prompt", "porn", "sex"]
