@@ -1,4 +1,6 @@
 # Maya-Personal-Assistant
+[Hosted Live](https://huggingface.co/spaces/SajalSangal/Maya-AI)
+
 Maya is a personalized AI assistant built using Retrieval-Augmented Generation (RAG) and Large Language Models (LLMs).
 She’s designed to answer questions about Me (Sajal), trained on dataset including my education, achievements, projects, and leadership experiences, all while maintaining data governance, context awareness, and user safety.
 
